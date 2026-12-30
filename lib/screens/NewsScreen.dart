@@ -1,9 +1,9 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../bloc/cubit.dart';
-import '../theming/bloc/cubit.dart';
+import '../demo/demo_news_repository.dart';
+import '../model/NewsData.dart';
 import 'WebViewScreen.dart';
 
 class Newsscreen extends StatelessWidget {
@@ -12,19 +12,25 @@ class Newsscreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var data = BlocProvider.of<HomeCubit>(context).articles;
-    var bloc = BlocProvider.of<ThemeCubit>(context);
     return Column(
       children: [
+        if (isDemoMode)
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            child: Text('Sample articles · not a live news feed'),
+          ),
         Expanded(
           child: ListView.builder(
             itemCount: data.length,
             itemBuilder: (context, index) {
+              final article = data[index];
+              final date = article.publishedAt ?? '';
               return Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: Container(
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.black),
+                    border: Border.all(color: Theme.of(context).colorScheme.onSurface),
                   ),
                   child: Padding(
                     padding: const EdgeInsets.all(8.0),
@@ -37,78 +43,58 @@ class Newsscreen extends StatelessWidget {
                               showModalBottomSheet(
                                 context: context,
                                 isScrollControlled: true,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.vertical(
-                                    top: Radius.circular(20),
-                                  ),
+                                shape: const RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
                                 ),
                                 builder: (context) {
-                                  return Container(
-                                    height:
-                                        MediaQuery.of(context).size.height * .5,
-                                    width: double.infinity,
-                                    padding: EdgeInsets.all(16),
-                                    child: Column(
-                                      children: [
-                                        ClipRRect(
-                                          borderRadius: BorderRadius.circular(
-                                            12,
-                                          ),
-                                          child: Image.network(
-                                            data[index].urlToImage ?? '',
-                                            fit: BoxFit.cover,
-                                            height: 200,
-                                            width: double.infinity,
-                                          ),
-                                        ),
-                                        SizedBox(height: 12),
-                                        Text(data[index].description ?? ''),
-                                        SizedBox(height: 12),
-                                        SizedBox(
-                                          width: double.infinity,
-                                          height: 50,
-                                          child: ElevatedButton(
-                                            style: ElevatedButton.styleFrom(
-                                              backgroundColor: Colors.black,
+                                  return FractionallySizedBox(
+                                    heightFactor: .78,
+                                    child: SafeArea(
+                                      child: SingleChildScrollView(
+                                        padding: const EdgeInsets.all(16),
+                                        child: Column(
+                                          children: [
+                                            ClipRRect(
+                                              borderRadius: BorderRadius.circular(12),
+                                              child: NewsArticleImage(article: article),
                                             ),
-
-                                            onPressed: () {
-                                              Navigator.pushNamed(
-                                                context,
-                                                WebViewScreen.routeName,
-                                                arguments: data[index].url,
-                                              );
-                                            },
-                                            child: Text(
-                                              'View Full Articel.',
-                                              style: TextStyle(
-                                                color: Colors.white,
+                                            const SizedBox(height: 12),
+                                            Text(article.description ?? ''),
+                                            const SizedBox(height: 12),
+                                            SizedBox(
+                                              width: double.infinity,
+                                              height: 50,
+                                              child: ElevatedButton(
+                                                style: ElevatedButton.styleFrom(backgroundColor: Colors.black),
+                                                onPressed: () {
+                                                  Navigator.pushNamed(
+                                                    context,
+                                                    WebViewScreen.routeName,
+                                                    arguments: article,
+                                                  );
+                                                },
+                                                child: const Text('View Full Article.', style: TextStyle(color: Colors.white)),
                                               ),
                                             ),
-                                          ),
+                                          ],
                                         ),
-                                      ],
+                                      ),
                                     ),
                                   );
                                 },
                               );
                             },
-                            child: Image.network(
-                              data[index].urlToImage ?? '',
-                              fit: BoxFit.cover,
-                              height: 200,
-                              width: double.infinity,
-                            ),
+                            child: NewsArticleImage(article: article),
                           ),
                         ),
-                        Text(data[index].title ?? ''),
+                        const SizedBox(height: 8),
+                        Text(article.title ?? '', style: const TextStyle(fontWeight: FontWeight.w600)),
+                        const SizedBox(height: 6),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(data[index].author?.split(' ').first ?? ''),
-                            Text(
-                              data[index].publishedAt?.substring(0, 10) ?? '',
-                            ),
+                            Text(article.author?.split(' ').first ?? ''),
+                            Text(date.length >= 10 ? date.substring(0, 10) : date),
                           ],
                         ),
                       ],
@@ -121,5 +107,26 @@ class Newsscreen extends StatelessWidget {
         ),
       ],
     );
+  }
+}
+
+class NewsArticleImage extends StatelessWidget {
+  final Articles article;
+  const NewsArticleImage({super.key, required this.article});
+
+  @override
+  Widget build(BuildContext context) {
+    final image = article.urlToImage ?? '';
+    Widget placeholder(BuildContext context, Object error, StackTrace? trace) {
+      return Container(height: 200, width: double.infinity,
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+        child: const Center(child: Icon(Icons.article_outlined, size: 52)));
+    }
+    if (image.startsWith('assets/')) {
+      return Image.asset(image, fit: BoxFit.cover, height: 200,
+        width: double.infinity, errorBuilder: placeholder);
+    }
+    return Image.network(image, fit: BoxFit.cover, height: 200,
+      width: double.infinity, errorBuilder: placeholder);
   }
 }

@@ -1,0 +1,6 @@
+{
+  "framework": null,
+  "installCommand": "git clone --depth 1 --branch stable https://github.com/flutter/flutter.git _flutter && _flutter/bin/flutter pub get",
+  "buildCommand": "_flutter/bin/flutter build web --release --dart-define=DEMO=true",
+  "outputDirectory": "build/web"
+}

@@ -14,3 +14,6 @@ A few resources to get you started if this is your first Flutter project:
 For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
+
+## Portfolio web demo
+This separate branch uses the original Flutter screens and repository interfaces with local sample articles. It does not call News API or publish live news. Category artwork is from the original app. The article detail opens locally on web; no external WebView is required. Build with `flutter build web --release --dart-define=DEMO=true`.

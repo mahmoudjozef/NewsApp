@@ -1,30 +1,25 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:news_app/main.dart';
+import 'package:news_app/demo/demo_news_repository.dart';
+import 'package:news_app/model/Categers.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
-
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  test('every category and source has local demo articles', () async {
+    final repo = DemoNewsRepository();
+    for (final category in Categers.getCategories()) {
+      final sources = await repo.GetSourse(category.id);
+      expect(sources.length, 3);
+      expect(sources.map((s) => s.id).toSet().length, 3);
+      for (final source in sources) {
+        final articles = await repo.GetNews(source.id!);
+        expect(articles.length, 2);
+        expect(articles.every((a) =>
+          a.source?.id == source.id &&
+          a.title!.isNotEmpty &&
+          a.description!.isNotEmpty &&
+          a.content!.isNotEmpty &&
+          a.urlToImage == category.images &&
+          a.url == null), isTrue);
+      }
+    }
   });
 }

@@ -35,8 +35,8 @@ class Soursesview extends StatelessWidget {
                       isScrollable: true,
                       dividerColor: Colors.transparent,
                       tabAlignment: TabAlignment.start,
-                      labelColor: Colors.black,
-                      indicatorColor: Colors.black,
+                      labelColor: Theme.of(context).colorScheme.onSurface,
+                      indicatorColor: Theme.of(context).colorScheme.onSurface,
                       tabs: data.sourses
                           .map((e) => Tab(child: Text(e.name ?? "")))
                           .toList(),
