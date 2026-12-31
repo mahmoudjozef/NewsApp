@@ -23,7 +23,9 @@ class _home_screenState extends State<home_screen> {
   Widget build(BuildContext context) {
     return Scaffold(
       drawer: AppDrawer(OnDrawerCliked: onDrawerCliked),
-      appBar: AppBar(centerTitle: true, title: Text(isDemoMode ? 'News • Demo' : 'Home')),
+      appBar: AppBar(centerTitle: true, title: Text(isDemoMode ? 'News • Demo' : 'Home',
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(fontSize: MediaQuery.sizeOf(context).width < 340 ? 17 : 20))),
       body: selectedCategers != null
           ? Soursesview(key: ValueKey(selectedCategers!.id), categoryId: selectedCategers!.id)
           : FirstScreen(OnCliked: OnCliked),

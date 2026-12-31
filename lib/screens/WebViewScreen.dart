@@ -10,6 +10,7 @@ class WebViewScreen extends StatelessWidget {
   static const routeName = 'webview';
   @override
   Widget build(BuildContext context) {
+    final narrow = MediaQuery.sizeOf(context).width < 340;
     final args = ModalRoute.of(context)?.settings.arguments;
     final article = args is Articles ? args : null;
     final url = article?.url ?? (args is String ? args : '');
@@ -18,20 +19,20 @@ class WebViewScreen extends StatelessWidget {
         appBar: AppBar(title: const Text('Article')),
         body: SafeArea(
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(narrow ? 12 : 16),
             children: [
               if (isDemoMode) const Text('Sample article • Demo', style: TextStyle(fontWeight: FontWeight.w600)),
               const SizedBox(height: 12),
-              Text(article?.title ?? 'Article', style: Theme.of(context).textTheme.headlineSmall),
+              Text(article?.title ?? 'Article', style: TextStyle(fontSize: narrow ? 20 : 24, fontWeight: FontWeight.w600, height: 1.25)),
               const SizedBox(height: 10),
               if (article != null) ...[
                 ClipRRect(borderRadius: BorderRadius.circular(16), child: NewsArticleImage(article: article)),
                 const SizedBox(height: 16),
                 Text(article.source?.name ?? ''),
                 const SizedBox(height: 10),
-                Text(article.description ?? '', style: Theme.of(context).textTheme.titleMedium),
+                Text(article.description ?? '', style: TextStyle(fontSize: narrow ? 15 : 17, fontWeight: FontWeight.w500, height: 1.3)),
                 const SizedBox(height: 14),
-                Text(article.content ?? ''),
+                Text(article.content ?? '', style: TextStyle(fontSize: narrow ? 13 : 15, height: 1.5)),
               ],
             ],
           ),

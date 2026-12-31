@@ -11,13 +11,16 @@ class Newsscreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var data = BlocProvider.of<HomeCubit>(context).articles;
+    final data = context.read<HomeCubit>().articles;
+    final narrow = MediaQuery.sizeOf(context).width < 340;
     return Column(
       children: [
         if (isDemoMode)
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            child: Text('Sample articles · not a live news feed'),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            child: Text('Sample articles · not a live news feed',
+              style: TextStyle(fontSize: narrow ? 11 : 13),
+              textAlign: TextAlign.center),
           ),
         Expanded(
           child: ListView.builder(
@@ -51,7 +54,7 @@ class Newsscreen extends StatelessWidget {
                                     heightFactor: .78,
                                     child: SafeArea(
                                       child: SingleChildScrollView(
-                                        padding: const EdgeInsets.all(16),
+                                        padding: EdgeInsets.all(narrow ? 12 : 16),
                                         child: Column(
                                           children: [
                                             ClipRRect(
@@ -59,7 +62,10 @@ class Newsscreen extends StatelessWidget {
                                               child: NewsArticleImage(article: article),
                                             ),
                                             const SizedBox(height: 12),
-                                            Text(article.description ?? ''),
+                                            Text(article.title ?? '',
+                                              style: TextStyle(fontSize: narrow ? 16 : 18, fontWeight: FontWeight.w600)),
+                                            const SizedBox(height: 8),
+                                            Text(article.description ?? '', style: TextStyle(fontSize: narrow ? 13 : 15)),
                                             const SizedBox(height: 12),
                                             SizedBox(
                                               width: double.infinity,
@@ -73,7 +79,7 @@ class Newsscreen extends StatelessWidget {
                                                     arguments: article,
                                                   );
                                                 },
-                                                child: const Text('View Full Article.', style: TextStyle(color: Colors.white)),
+                                                child: Text('View Full Article.', style: TextStyle(color: Colors.white, fontSize: narrow ? 13 : 15), textAlign: TextAlign.center),
                                               ),
                                             ),
                                           ],
@@ -88,13 +94,17 @@ class Newsscreen extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        Text(article.title ?? '', style: const TextStyle(fontWeight: FontWeight.w600)),
+                        Text(article.title ?? '', textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: narrow ? 14 : 16, fontWeight: FontWeight.w600)),
                         const SizedBox(height: 6),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(article.author?.split(' ').first ?? ''),
-                            Text(date.length >= 10 ? date.substring(0, 10) : date),
+                            Flexible(child: Text(article.author?.split(' ').first ?? '',
+                              style: TextStyle(fontSize: narrow ? 12 : 14), overflow: TextOverflow.ellipsis)),
+                            const SizedBox(width: 8),
+                            Flexible(child: Text(date.length >= 10 ? date.substring(0, 10) : date,
+                              style: TextStyle(fontSize: narrow ? 12 : 14), textAlign: TextAlign.end)),
                           ],
                         ),
                       ],
@@ -117,16 +127,21 @@ class NewsArticleImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final image = article.urlToImage ?? '';
-    Widget placeholder(BuildContext context, Object error, StackTrace? trace) {
-      return Container(height: 200, width: double.infinity,
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        child: const Center(child: Icon(Icons.article_outlined, size: 52)));
-    }
-    if (image.startsWith('assets/')) {
-      return Image.asset(image, fit: BoxFit.cover, height: 200,
+    return LayoutBuilder(builder: (context, constraints) {
+      final height = (constraints.maxWidth * .56).clamp(105.0, 200.0).toDouble();
+      Widget placeholder(BuildContext context, Object error, StackTrace? trace) {
+        return Container(
+          height: height, width: double.infinity,
+          color: Theme.of(context).colorScheme.surfaceContainerHighest,
+          child: const Center(child: Icon(Icons.article_outlined, size: 42)),
+        );
+      }
+      if (image.startsWith('assets/')) {
+        return Image.asset(image, fit: BoxFit.cover, height: height,
+          width: double.infinity, errorBuilder: placeholder);
+      }
+      return Image.network(image, fit: BoxFit.cover, height: height,
         width: double.infinity, errorBuilder: placeholder);
-    }
-    return Image.network(image, fit: BoxFit.cover, height: 200,
-      width: double.infinity, errorBuilder: placeholder);
+    });
   }
 }
